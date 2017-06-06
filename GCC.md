@@ -346,4 +346,4 @@ ldd a.out
 
 ## 参考
 
-- [《An Introduction to GCC》]
+- [《An Introduction to GCC》](https://www.amazon.com/Introduction-GCC-GNU-Compilers/dp/0954161793)
