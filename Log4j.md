@@ -105,7 +105,7 @@ log4j.logger.loggerName.resourceBundle=resourceBundle_name
 ## 2 Appender - 日志的目的地
 
 |属性|描述|
-|---||---|
+|---|---|
 |layout|怎样格式化消息|
 |target|输出到哪里|
 |level|level|
