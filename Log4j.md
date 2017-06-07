@@ -102,6 +102,69 @@ PropertyConfigurator.configureAndWatch(String configFilename, long delay)
 log4j.logger.loggerName.resourceBundle=resourceBundle_name
 ```
 
+## 2 Appender - 日志的目的地
+
+|属性|描述|
+|---|
+|layout|怎样格式化消息|
+|target|输出到哪里|
+|level|level|
+|threshold|最低输出门限|
+|filter|过滤器|
+
+```
+log4j.logger.[logger-name] = level, appender1, apender2, ... appendern
+```
+
+```xml
+<logger name="com.apress.logging.log4j" additivity="false">
+  <appender-ref ref="appender1"/>
+  <appender-ref ref="appender2"/>
+</logger>
+```
+
+**`log4j` 是线程安全的**
+
+### ConsoleAppender
+
+```
+log4j.rootCategory=debug,console
+log4j.logger.com.apress.logging.log4j=debug,console
+log4j.additivity.com.apress.logging.log4j=false
+
+log4j.appender.console=org.apache.log4j.ConsoleAppender
+#try assigning the destination to be error stream
+log4j.appender.console.target=System.err
+
+#set a layout for the console appender and set the conversion pattern
+log4j.appender.console.layout=org.apache.log4j.PatternLayout
+log4j.appender.console.layout.conversionPattern=%m%n
+```
+
+### FileAppender
+
+```
+log4j.logger.com.apress.logging.log4j=debug,dest
+log4j.additivity.com.apress.logging.log4j=false
+
+log4j.appender.dest = org.apache.log4j.FileAppender
+#set the name of the file
+log4j.appender.dest.File=${user.home}/log.out
+
+#setting the immediate flush to true (default)
+log4j.appender.dest.ImmediateFlush=true
+
+#setting the threshold
+log4j.appender.dest.Threshold=debug
+
+#setting the append to false, overwrite
+log4j.appender.dest.Append=false
+
+#set a layout for the appender
+log4j.appender.dest.layout=org.apache.log4j.PatternLayout
+log4j.appender.dest.layout.conversionPattern=%m%n
+```
+
 ## 参考
 
 - [《Pro Apache Log4j, Second Edition》]
