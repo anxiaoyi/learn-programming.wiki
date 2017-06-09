@@ -310,6 +310,7 @@ ant build-jar
 `WAR` 文件，就像 `JAR` 文件似的，其实就是另外一种格式的 `ZIP` 文件. 所有适用于 `JAR` 任务的 `attributes` 同样适合于 `WAR` 任务
 
 |属性|描述|
+|---|---|
 |webxml|`web.xml` 文件|
 |lib|A grouping to specify what goes into the `WEB-INF\lib` 文件夹|
 |classes|A grouping to specify what goes into the `WEB-INF\lib` 文件夹|
