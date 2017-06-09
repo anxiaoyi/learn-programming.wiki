@@ -125,9 +125,9 @@ Fileset 代表一系列的文件，它可以根据模式匹配来包含或排除
 
 ### 2. Patternset
 
-- **(?)**-匹配一个字符
-- **\***-匹配零个或多个字符
-- **\*\***-递归地匹配零个或多个目录
+- **?**: 匹配一个字符
+- **\***: 匹配零个或多个字符
+- **\*\***: 递归地匹配零个或多个目录
 
 ```xml
 <patternset id="java.files.without.stubs">
@@ -187,6 +187,158 @@ Fileset 代表一系列的文件，它可以根据模式匹配来包含或排除
 ```
 
 ## 编译项目
+
+```xml
+<?xml version="1.0"?>
+<project name="fax" basedir="." default="build">
+  <!-- 声明属性 -->
+  <property name="src.dir" value="src"/>
+  <property name="web.dir" value="war"/>
+  <property name="build.dir" value="${web.dir}/WEB-INF/classes"/>
+  <property name="name" value="fax"/>
+  <!-- 包含 ${build.dir}/classes 和 *.jar 文件 -->
+  <path id="master-classpath">
+    <fileset dir="${web.dir}/WEB-INF/lib">
+      <include name="*.jar"/>
+    </fileset>
+    <pathelement path="${build.dir}"/>
+  </path>
+  <!-- 创建文件夹 -->
+  <target name="build" description="Compile source tree java files">
+    <mkdir dir="${build.dir}"/>
+    <!-- 执行 javac 命令 -->
+    <javac destdir="${build.dir}" source="1.5" target="1.5">
+      <src path="${src.dir}"/>
+      <classpath refid="master-classpath"/>
+    </javac>
+  </target>
+  <!-- 删除文件 -->
+  <target name="clean" description="Clean output directories">
+    <delete>
+      <fileset dir="${build.dir}">
+        <include name="**/*.class"/>
+      </fileset>
+    </delete>
+  </target>
+</project>
+```
+
+## 编译文档
+
+- **sourcepath**: 源代码目录
+- **sourcepathref**: 引用一个被 `path` 引用的路径
+- **sourcefiles**: 指定以逗号分隔的单个文件
+- **destdir**: 目标路径
+- **packagenames**: 来指定需要生成文档的目录，以逗号分隔的包名
+- **private, public, package, protected**: 只生成指定作用域的 java 类文档
+- **group**: 将包分组
+
+```xml
+<target name="generate-javadoc">
+  <javadoc packagenames="faxapp.*" sourcepath="${src.dir}"
+           destdir="doc" version="true" windowtitle="Fax Application">
+    <doctitle><![CDATA[= Fax Application =]]></doctitle>
+    <bottom>
+      <![CDATA[Copyright © 2011. All Rights Reserved.]]>
+    </bottom>
+    <!-- 分组 -->
+    <group title="util packages" packages="faxapp.util.*"/>
+    <group title="web packages" packages="faxapp.web.*"/>
+    <group title="data packages" packages=
+           "faxapp.entity.*:faxapp.dao.*"/>
+  </javadoc>
+  <echo message="java doc has been generated!" />
+</target>
+```
+
+执行命令:
+
+```bash
+ant generate-javadoc
+```
+
+## 创建 jar 文件
+
+- **jar** task: 创建 jar 文件
+
+|属性|描述|
+|---|---|
+|basedir|Jar 文件的 base 路径|
+|compress|压缩 Jar 文件|
+|keepcompression|压缩整个 Jar 文件|
+|destfile|Jar 文件的名字|
+|duplicate|当发现有重复文件的时候应该怎么做:add\|preserve\|fail|
+|excludes|排除某些文件|
+|excludesfile|使用模式来排除某些文件|
+|includes|包括某些文件|
+|includesfile|使用模式来包括某些文件|
+|update|当发现 Jar 文件存在时，覆盖掉它|
+
+```xml
+<!-- 排除了以 Test.class 结尾的文件 -->
+<jar destfile="${web.dir}/lib/util.jar"
+     basedir="${build.dir}/classes"
+     includes="faxapp/util/**"
+     excludes="**/Test.class"
+     />
+```
+
+指定 `util.jar` 执行哪个文件:
+
+```xml
+<target name="build-jar">
+  <jar destfile="${web.dir}/lib/util.jar"
+       basedir="${build.dir}/classes"
+       includes="faxapp/util/**"
+       excludes="**/Test.class">
+    <manifest>
+      <attribute name="Main-Class"
+                 value="com.tutorialspoint.util.FaxUtil"/>
+    </manifest>
+  </jar>
+</target>
+```
+
+运行命令:
+
+```bash
+ant build-jar
+```
+
+## 生成 War 文件
+
+`WAR` 文件，就像 `JAR` 文件似的，其实就是另外一种格式的 `ZIP` 文件. 所有适用于 `JAR` 任务的 `attributes` 同样适合于 `WAR` 任务
+
+|属性|描述|
+|webxml|`web.xml` 文件|
+|lib|A grouping to specify what goes into the `WEB-INF\lib` 文件夹|
+|classes|A grouping to specify what goes into the `WEB-INF\lib` 文件夹|
+|metainf|指定生成 `MANIFEST.MF` 文件的指令|
+
+```xml
+<target name="build-war">
+  <!-- JSP, CSS, javascript -->
+  <war destfile="fax.war" webxml="${web.dir}/web.xml">
+    <fileset dir="${web.dir}/WebContent">
+      <include name="**/*.*"/>
+    </fileset>
+    <lib dir="thirdpartyjars">
+      <exclude name="portlet.jar"/>
+    </lib>
+    <classes dir="${build.dir}/web"/>
+  </war>
+</target>
+```
+
+执行命令:
+
+```bash
+ant build-war
+```
+
+## 打包应用
+
+## 部署引用
 
 ## 参考
 
