@@ -165,6 +165,239 @@ log4j.appender.dest.layout=org.apache.log4j.PatternLayout
 log4j.appender.dest.layout.conversionPattern=%m%n
 ```
 
+### RollingFileAppender
+
+|属性|描述|
+|---|---|
+|maxFileSize|默认 10MB|
+|maxBackupIndex|默认 1|
+
+```
+log4j.logger.com.apress.logging.log4j=debug,dest
+log4j.additivity.com.apress.logging.log4j=false
+
+#define the appender
+log4j.appender.dest = org.apache.log4j.RollingFileAppender
+
+#set the name of the file
+log4j.appender.dest.File=${user.home}/log.out
+
+#setting the immediate flush to true (default)
+log4j.appender.dest.ImmediateFlush=true
+
+#setting the threshold
+log4j.appender.dest.Threshold=ERROR
+
+#setting the append to true, don’t overwrite
+log4j.appender.dest.Append=true
+
+#set the maximum file size before rollover
+log4j.appender.dest.MaxFileSize=10KB
+
+#set the backup index
+log4j.appender.dest.MaxBackupIndex=2
+```
+
+### DailyRollingFileAppender
+
+```
+log4j.logger.com.apress.logging.log4j=debug,dest
+log4j.additivity.com.apress.logging.log4j=false
+
+#define the appender
+log4j.appender.dest = org.apache.log4j.DailyRollingFileAppender
+
+#set the name of the file
+log4j.appender.dest.File=${user.home}/log.out
+
+#setting the immediate flush to true (default)
+log4j.appender.dest.ImmediateFlush=true
+
+#setting the threshold
+log4j.appender.dest.Threshold=ERROR
+
+#setting the append to false, overwrite
+log4j.appender.dest.Append=true
+
+#set the DatePattern
+log4j.appender.dest.DatePattern='.' yyyy-MM-dd
+```
+
+|DatePattern|说明|
+|---|---|
+|'.' yyyy-MM|月底 roll over|
+|'.' yyyy-MM-dd|每天24点|
+|'.' yyyy-MM-dd-a|`log.out-2002-09-30-AM` 以及 `log.out-2002-09-30-PM`|
+|'.' yyyy-MM-dd-HH|`log.out.2002-09-30-09`|
+|'.' yyyy-MM-dd-HH-mm|每分钟|
+|'.' yyyy-ww|按照每周|
+
+### AsyncAppender
+
+无法通过 `properties` 文件配置
+
+### JDBCAppender
+
+```
+#configuring the custom logger
+log4j.logger.com.apress.logging.log4j=DEBUG,DB
+
+log4j.appender.DB=org.apache.log4j.jdbc.JDBCAppender
+log4j.appender.DB.URL=jdbc:odbc:dbdef
+log4j.appender.DB.user=system
+log4j.appender.DB.password=manager
+log4j.appender.DB.sql=INSERT INTO LOGGING_DATA VALUES('%x','%d{yyyy-MM-
+dd}','%C','%p','%m')
+```
+
+## 3 格式化日志
+
+![](assets/Log4j/17-06-13-19:50:55_1090_769.png)
+
+### 3.1 SimpleLayout - 保持简单就好
+
+- 只输出 `INFO` 级别的消息，忽略其它消息
+- 不会处理 `java.lang.Throwable`
+
+```
+INFO - "A Message"
+```
+
+### 3.2 Thread-Time-Category-Context—TTCCLayout
+
+包含如下信息:
+
+- 线程
+- 时间
+- 类别
+- 上下文: NDC 信息
+- 忽略 `java.lang.Throwable`
+
+`ttcc.properties` 文件的内容如下所示:
+
+```
+#configuring the root logger
+log4j.rootLogger=DEBUG,CONSOLE
+
+#configuring the named logger
+log4j.logger.com.apress.logging.log4j=DEBUG, CONSOLE
+
+#configuring the appender CONSOLE
+log4j.appender.CONSOLE=org.apache.log4j.ConsoleAppender
+log4j.appender.CONSOLE.layout=org.apache.log4j.TTCCLayout
+
+#configuring the layout TTCCLayout
+log4j.appender.CONSOLE.layout.ThreadPrinting=false
+log4j.appender.CONSOLE.layout.ContextPrinting=false
+log4j.appender.CONSOLE.layout.CategoryPrefixing=false
+log4j.appender.CONSOLE.layout.DateFormat=RELATIVE
+```
+
+输出如下所示:
+
+```
+40 INFO 22.0 - The sqrt value: 4.69041575982343
+50 INFO 44.0 - The sqrt value: 6.6332495807108
+```
+
+### 3.2 DateLayout
+
+|Date Format| Meaning|
+|---|---|
+|NULL| No date or time is displayed.|
+|RELATIVE| Displays the time elapsed after the application was started.|
+|DATE| Formats the date with the dd MMM YYYY HH:mm:ss,SSS pattern—for example, 10 Oct 2002 15:30:39,450. The final SSS represents the time elapsed after the application was started.|
+|ABSOLUTE| Formats a date with the HH:mm:ss,SSS pattern—for example, 10:49:33, 459.|
+|ISO8601| Formats a date with the yyyy-MM-dd HH:mm:ss,SSS pattern—for example, 2002-10-20 10:49:33,459.|
+
+### 3.3 HTMLLayout
+
+```
+#configuring the custom logger
+log4j.logger.com.apress.logging.log4j=DEBUG,FILE
+
+log4j.appender.FILE=org.apache.log4j.FileAppender
+
+log4j.appender.FILE.File=htmlLayout.html
+log4j.appender.FILE.layout=org.apache.log4j.HTMLLayout
+log4j.appender.FILE.layout.Title=HTML Layout Demo
+log4j.appender.FILE.layout.LocationInfo=true
+```
+
+### 3.4 XMLLayout
+
+`xml.properties` 文件的内容如下所示:
+
+```
+#configuring the custom logger
+log4j.logger.com.apress.logging.log4j=DEBUG,FILE
+
+log4j.appender.FILE=org.apache.log4j.FileAppender
+
+log4j.appender.FILE.File=xmlLayout.xml
+log4j.appender.FILE.layout=org.apache.log4j.xml.XMLLayout
+log4j.appender.FILE.layout.LocationInfo=true
+```
+
+### 3.5 PatternLayout
+
+|Bean| Property| Method| Description Default|
+|---|---|---|---|
+|conversionPattern| setConversionPattern()| Sets the conversion pattern| %r [%t] %p %c %x - %m%n|
+
+- **c**: The `Logger` used to invoke this logging request.
+- **C**: The fully qualified name of the `Logger` invoking this logging request.
+- **d**: The date of the logging request.
+- **F**: 调用打印日志的代码所在的文件
+- **l**: The location information.
+- **L**: 行号
+- **m**: 消息
+- **M**: 方法
+- **n**: 行分隔符
+- **p**: Level
+- **r**: 相对毫秒
+- **t**: 线程
+- **x**: NDC 信息
+- **X**: MDC 信息
+- **%**: 字面量
+
+```
+#configuring the custom logger
+log4j.logger.com.apress.logging.log4j=DEBUG,CONSOLE
+
+log4j.appender.CONSOLE=org.apache.log4j.ConsoleAppender
+
+log4j.appender.CONSOLE.layout=org.apache.log4j.PatternLayout
+log4j.appender.CONSOLE.layout.ConversionPattern=%d{yyyy-MM-dd}-%t-%x-%-5p-%-
+10c:%m%n
+```
+
+输出如下:
+
+```
+2002-10-20-main-22.0-INFO -com.apress.logging.log4j:The sqrt value:
+4.69041575982343
+2002-10-20-main-44.0-INFO -com.apress.logging.log4j:The sqrt value:
+6.6332495807108
+```
+
+## 4. 最佳实践
+
+- 为 `Logger` 使用 **package-based naming convention** 对象
+- 关闭父 `Logger`: 
+
+```
+log4j.logger.[logger name].additivity=false
+```
+
+- 在打印日志之前，检查 `Logging` 是否开启
+
+```java
+if (logger.isDebugEnabled()) {
+    ...
+}
+```
+
 ## 参考
 
 - [《Pro Apache Log4j, Second Edition》]
