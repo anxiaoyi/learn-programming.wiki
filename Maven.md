@@ -1,7 +1,8 @@
 ## Maven pom.xml 大体结构
 
 ```xml
-<project>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
   <properties></properties>
 
@@ -47,6 +48,76 @@ mvn <phase> { Ex: mvn install }
 
 ```bash
 mvn [plugin-name]:[goal-name]
+```
+
+## 创建工程
+
+```bash
+mvn archetype:generate -DgroupId=com.mycompany.app -DartifactId=my-app -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
+```
+
+## 依赖
+
+```xml
+<dependency>
+  <groupId>junit</groupId>
+  <artifactId>junit</artifactId>
+  <version>4.11</version>
+  <!-- The type of dependency, default is jar -->
+  <type>jar</type>
+  <!-- config the relationship between classpath and dependency -->
+  <scope>test</scope>
+  <optional></optional>
+  <exclusions></exclusions>
+</dependency>
+```
+
+---
+
+**scope**: 依赖范围用来控制依赖与三种 classpath (编译 classpath、测试 classpath、运行 classpath) 的关系。
+
+Maven 有以下几种依赖范围:
+
+- **compile**: 编译依赖范围 (默认)，对于编译、测试、运行三种 classpath 都有效，如 `spring-core`
+- **test**: 测试依赖范围，只对于测试 classpath 有效，如 `JUnit`
+- **provided**: 对于编译、测试有效，如 `servlet-api`，因为运行的时候，容器已经提供，所以不需要 Maven 重复引入一遍
+- **runtime**: 运行时依赖范围，对于测试、运行有效，如 `JDBC 驱动实现`，编译的时候只需要 **JDBC** 提供的接口就可以
+- **system**: 依赖范围同 **provided**，需通过 `systemPath` 显示指定依赖文件的路径
+
+---
+
+**依赖调解 (Dependency Mediation)**:
+
+- **第一规则: 路径最近者优先**
+- **第二规则: 第一声明者优先**
+
+---
+
+**排除依赖**:
+
+**替换掉某个传递性依赖** 应该怎么办:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>sample.ProjectB</groupId>
+    <artifactId>Project-B</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <exclusions>
+      <exclusion>
+        <!-- Exclude Project-E from Project-B -->
+        <groupId>sample.ProjectE</groupId> 
+        <artifactId>Project-E</artifactId>
+      </exclusion>
+    </exclusions>
+  </dependency>
+  <!-- declare another one -->
+  <dependency>
+    <groupId>sample.ProjectE</groupId>
+    <artifactId>Project-E</artifactId>
+    <version>1.0</version>
+  </dependency>
+</dependencies>
 ```
 
 ## 插件
@@ -99,6 +170,17 @@ The Compiler Plugin is used to compile the sources of your project. Since 3.0, t
     <finalName>filename-of-generated-jar-file</finalName>
     <!-- Whether the java sources will be attached to the artifact list of the project -->
     <attach>false</attach>
+    <executions>
+      <!-- Configure a execution task -->
+      <execution>
+        <!-- id of task -->
+        <id>attach-sources</id>
+        <!-- specify which goals want to execute -->
+        <goals>
+          <goal>jar</goal>
+        </goals>
+      </execution>
+    </executions>
   </configuration>
 </plugin>
 ```
@@ -108,3 +190,4 @@ The Compiler Plugin is used to compile the sources of your project. Since 3.0, t
 ## 参考
 
 - [What are Maven goals and phases and what is their difference?](https://stackoverflow.com/questions/16205778/what-are-maven-goals-and-phases-and-what-is-their-difference)
+- [《Maven 实战》]
