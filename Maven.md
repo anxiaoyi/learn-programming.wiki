@@ -120,6 +120,24 @@ Maven 有以下几种依赖范围:
 </dependencies>
 ```
 
+## 属性
+
+```xml
+<properties>
+  <redis-hosts>localhost:6379,localhost:6380,localhost:6381,localhost:6382,localhost:6383,localhost:6384,localhost:6385</redis-hosts>
+  <sentinel-hosts>localhost:26379,localhost:26380,localhost:26381</sentinel-hosts>
+  <cluster-hosts>localhost:7379,localhost:7380,localhost:7381,localhost:7382,localhost:7383,localhost:7384,localhost:7385</cluster-hosts>
+</properties>
+```
+
+代码中引用:
+
+```java
+String envRedisHosts = System.getProperty("redis-hosts");
+String envSentinelHosts = System.getProperty("sentinel-hosts");
+String envClusterHosts = System.getProperty("cluster-hosts");
+```
+
 ## 插件
 
 ### Maven 编译器插件
