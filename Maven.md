@@ -205,6 +205,122 @@ The Compiler Plugin is used to compile the sources of your project. Since 3.0, t
 
 具体介绍请参考 [Apache Maven Source Plugin](https://maven.apache.org/plugins/maven-source-plugin/)
 
+## 聚合
+
+一条命令构建两个模块。外部 `pom.xml` 文件定义如下:
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <packaging>pom</packaging>
+  <modules>
+    <module>dubbo-common</module>
+    <module>dubbo-rpc</module>
+  </modules>
+</project>
+```
+
+- **module**: 填写的是目录名
+
+## 继承
+
+子模块通过声明 `parent` 来继承 `pom.xml` 文件
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <parent>
+	<groupId>com.alibaba</groupId>
+	<artifactId>dubbo-parent</artifactId>
+	<version>2.5.4-SNAPSHOT</version>
+  </parent>
+  <artifactId>dubbo-rpc</artifactId>
+  <packaging>pom</packaging>
+  <name>${project.artifactId}</name>
+  <description>The rpc module of dubbo project</description>
+  <modules>
+	<module>dubbo-rpc-api</module>
+	<module>dubbo-rpc-default</module>
+  </modules>
+</project>
+```
+
+可继承的 POM 元素:
+
+- groupId
+- version
+- description
+- organization
+- inceptionYear
+- url
+- developers
+- contributors
+- distributionManagement
+- issueManagement
+- ciManagement
+- scm
+- mailingLists
+- properties
+- dependencies
+- dependencyManagement
+- repositories
+- build
+- reporting
+
+直接使用 `dependencies` 元素在父 `pom.xml` 声明所有依赖，然后子 `pom.xml` 再继承，这样会出现问题，因为子 `pom.xml` 有可能不需要父 `pom.xml` 声明的所有依赖。这个问题可以使用 `dependencyManagement` 来解决。
+
+声明在 `dependencyManagement` 下的依赖声明不会引入实际的依赖，但是能够约束 `dependencies` 下的依赖使用。
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <dependencyManagement>
+    <dependencies>
+	  <dependency>
+	    <groupId>org.springframework</groupId>
+	    <artifactId>spring-framework-bom</artifactId>
+	    <version>${spring_version}</version>
+	    <type>pom</type>
+	    <scope>import</scope>
+	  </dependency>
+	  <dependency>
+	    <groupId>org.easymock</groupId>
+	    <artifactId>easymock</artifactId>
+	    <version>${easymock_version}</version>
+	    <scope>test</scope>
+	  </dependency>
+      <dependency>
+		<groupId>commons-logging</groupId>
+		<artifactId>commons-logging-api</artifactId>
+		<version>${jcl_version}</version>
+	  </dependency>
+    </dependencies>
+  </dependencyManagement>
+  
+  <dependencies>
+    <dependency>
+	  <groupId>org.easymock</groupId>
+	  <artifactId>easymock</artifactId>
+    </dependency>
+  </dependencies>
+</project>
+```
+
+子模块的 `pom.xml` 只需要声明 `dependencies` 就可以了:
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <dependencies>
+	<dependency>
+	  <groupId>commons-logging</groupId>
+	  <artifactId>commons-logging-api</artifactId>
+	  <scope>provided</scope>
+	</dependency>
+  </dependencies>
+</project>
+```
+
 ## 参考
 
 - [What are Maven goals and phases and what is their difference?](https://stackoverflow.com/questions/16205778/what-are-maven-goals-and-phases-and-what-is-their-difference)
