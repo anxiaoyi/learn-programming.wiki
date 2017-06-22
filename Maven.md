@@ -130,13 +130,25 @@ Maven 有以下几种依赖范围:
 </properties>
 ```
 
-代码中引用:
+**Maven** 预定义的属性:
 
-```java
-String envRedisHosts = System.getProperty("redis-hosts");
-String envSentinelHosts = System.getProperty("sentinel-hosts");
-String envClusterHosts = System.getProperty("cluster-hosts");
-```
+|属性|说明|
+|---|---|
+|`${basedir}`|项目根目录|
+|`${version}`|表示项目版本|
+|`${project.artifactId}`|对应 `<artifactId>` 节点的值|
+|`${project.build.sourceDirectory}`|项目的主源码目录，默认 `src/main/java/`|
+|`${project.build.testSourceDirectory}`|项目的测试源码目录，默认 `src/test/java/`|
+|`${project.build.directory}`|项目的构建输出目录，默认 `target/`|
+|`${project.outputDirectory}`|项目主代码编译输出目录，默认 `target/classes`|
+|`${project.testOutputDirectory}`|项目测试代码编译输出目录，默认 `target/testclasses`|
+|`${project.groupId}`|项目的 `groupId`|
+|`${project.build.finalName}`|项目打包输出文件名称，默认 `${project.artifactId}` - `${project.version}`|
+
+更多:
+
+- [Maven Properties Guide](https://cwiki.apache.org/confluence/display/MAVEN/Maven+Properties+Guide)
+- [List of predefined Maven properties](https://github.com/cko/predefined_maven_properties/blob/master/README.md)
 
 ## 插件
 
@@ -204,6 +216,83 @@ The Compiler Plugin is used to compile the sources of your project. Since 3.0, t
 ```
 
 具体介绍请参考 [Apache Maven Source Plugin](https://maven.apache.org/plugins/maven-source-plugin/)
+
+### Maven Surefire 插件
+
+用来在 `test` 阶段执行单元测试，它是一个测试运行器 (Test Runner)，它能很好的兼容 JUnit 3，JUnit 4，TestNG，默认情况下将会在
+
+```
+${basedir}/target/surefire-reports/TEST-*.xml
+```
+
+产生测试报告。默认情况下，`test` 目标将会自动执行测试源码路径下所有符合一组命名模式的测试类。这组模式为:
+
+- `**/Test*.java`: 任何子目录下所有命名为 Test 开头的 Java 类
+- `**/*Test.java`: 任何子目录下所有命名为以 Test 结尾的 Java 类
+- `**/*TestCase.java`: 任何子目录下所有命名为 TestCase 结尾的 Java 类
+
+---
+
+**跳过测试**:
+
+```bash
+mvn package -DskipTests
+```
+
+**跳过测试代码的编译**:
+
+```bash
+mvn package -Dmaven.test.skip=true
+```
+
+---
+
+如何运行:
+
+```bash
+mvn surefire:test
+```
+
+```xml
+<project>
+  [...]
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>2.20</version>
+          <configuration>
+            <!-- true: we use a manifest-only JAR -->
+            <!-- false: we use an isolated class loader -->
+            <useSystemClassLoader>true</useSystemClassLoader>
+            <!-- to skip running the tests -->
+            <skipTests>true</skipTests>
+            <!-- choosing the right forking strategy and
+                 parallel execution settings can have
+                 substantial impact on the memory requirements
+                 and the execution time of your build system -->
+            <forkMode>once</forkMode>
+            <systemProperties>
+			  <property>
+				<name>transporter</name>
+				<value>${transporter}</value>
+			  </property>
+			  <property>
+				<name>serialization</name>
+				<value>${serialization}</value>
+			  </property>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+  [...]
+</project>
+```
+
+具体介绍请参考 [Apache Maven Surefire Plugin](http://maven.apache.org/surefire/maven-surefire-plugin/)
 
 ## 聚合
 
@@ -319,6 +408,51 @@ The Compiler Plugin is used to compile the sources of your project. Since 3.0, t
 	</dependency>
   </dependencies>
 </project>
+```
+
+## Maven Profile
+
+```xml
+<profiles>
+  <profile>
+	<id>test</id>
+    <!-- activate test profile when .project file missing -->
+	<activation>
+	  <file>
+		<missing>.project</missing>
+	  </file>
+	</activation>
+	<modules>
+	  <module>dubbo-test</module>
+	</modules>
+  </profile>
+  <profile>
+	<id>hudson</id>
+	<build>
+	  <plugins>
+		<plugin>
+		  <groupId>org.apache.maven.plugins</groupId>
+		  <artifactId>maven-surefire-plugin</artifactId>
+		  <configuration>
+			<testFailureIgnore>true</testFailureIgnore>
+		  </configuration>
+		</plugin>
+	  </plugins>
+	</build>
+  </profile>
+</profiles>
+```
+
+激活 `test` 编译环境:
+
+```bash
+mvn clean install -Ptest
+```
+
+激活 `hudson` 编译环境:
+
+```bash
+mvn clean install -Phudson
 ```
 
 ## 参考
